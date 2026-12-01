@@ -60,6 +60,16 @@ object AppLog {
      */
     private fun checkPreviousRun(c: Context) {
         val m = File(dir, "session.marker")
+        // A restart the app asked for (another plugin, e.g. the updater applying a bundle, writes applog/planned-exit.marker
+        // with a short reason just before it ends the process): not a crash, whatever the session marker says.
+        val planned = File(dir, PLANNED_EXIT)
+        if (planned.exists()) {
+            val why = try { planned.readText().trim().take(120) } catch (e: Exception) { "" }
+            planned.delete()
+            m.delete()
+            write('I', "app", "the previous run was restarted on purpose" + if (why.isNotEmpty()) " ($why)" else "")
+            return
+        }
         if (!m.exists()) return
         val at = m.lastModified()
         m.delete()
@@ -174,6 +184,15 @@ object AppLog {
         f.delete()
         val at = raw.substringBefore('|').toLongOrNull() ?: 0L
         return Pair(at, raw.substringAfter('|', "crash"))
+    }
+
+    /** Written by whoever ends the process on purpose (a restart), in the log's folder (filesDir/applog); see checkPreviousRun. */
+    const val PLANNED_EXIT = "planned-exit.marker"
+
+    /** Mark the coming end of this process as planned, so the next start does not report a crash (call just before exiting). */
+    @JvmStatic
+    fun plannedExit(context: Context, why: String) {
+        try { File(File(context.applicationContext.filesDir, "applog").apply { mkdirs() }, PLANNED_EXIT).writeText(why.take(120)) } catch (e: Exception) { }
     }
 
     private const val PREFS = "blutrixx_applog"

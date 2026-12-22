@@ -117,7 +117,7 @@ class AppLog
         foreach (glob($this->dir().'/app.log*') ?: [] as $f) {
             @unlink($f);
         }
-        $this->write('I', 'app', 'log cleared by the person');
+        $this->write('I', 'app', 'log cleared by the user');
     }
 
     /** @return array{crashed: bool, at?: int, what?: string} */

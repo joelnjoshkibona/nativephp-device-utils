@@ -172,7 +172,7 @@ object AppLog {
     fun clear() {
         val d = dir ?: return
         synchronized(lock) { for (i in 0 until KEEP) File(d, if (i == 0) "app.log" else "app.log.$i").delete() }
-        write('I', "app", "log cleared by the person")
+        write('I', "app", "log cleared by the user")
     }
 
     /** {at, what} of the crash that ended the last run, once; null when there was none. */

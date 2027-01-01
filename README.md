@@ -6,9 +6,25 @@ The routes, controller, and JS composables are all part of this package too (see
 
 Composer package: `blutrixx/nativephp-device-utils`
 Repo: `joelnjoshkibona/nativephp-device-utils`
-Current release: `v1.3.0`
+Current release: `v1.12.0`
 
 **Upgrading an existing consumer from before v1.3.0?** Delete your app's own `NativeDeviceController` (or equivalent) and its `/device/scan`, `/device/camera/warm`, `/device/photo`, `/device/photo/read`, `/device/request-permissions` route lines — this package now registers those same paths itself. Leaving both in place means two controllers answer the same route; Laravel resolves to whichever registers first, which is confusing to debug and not a state you want to be in.
+
+## The camera screen (v1.12.0)
+
+A new look for all of the camera's screens, and the faults found behind the old one. Nothing to change in an app: the same calls, options and events.
+
+* **Photo**: the picture is shown in the photo's own shape (3:4), so what is seen is what is kept. A round shutter that answers to the finger; while the photo is being kept the picture stands still and an arc runs round the shutter. Tap the picture to focus there, pinch to zoom, and a flash button on a phone that has a flash (off each time the camera opens).
+* **Scan**: a window with a moving line (still when the phone's animations are off), a hint that can be read over white paper, and a light button. `autoClose: false` shows the code in a card with Scan again and Use this code; `multiple` lists the codes, the newest first, with Done.
+* Every button has a name for a screen reader, which stays on the camera and no longer reads the page behind it.
+* Sizes are in dp, clear of the status bar, the notch and the navigation bar. All of it is drawn in code (`SmartCameraViews.kt`); the plugin still ships no Android resources.
+
+Fixed:
+
+* Android's Back closes the camera and sends `CaptureCancelled`. Before, an app that takes Back for its page (`SetBackIntercept`) moved the page behind the camera and the camera stayed open.
+* A photo saved on its side with a note saying how to turn it (many phones) is turned upright, from the camera and the gallery. The note used to be lost.
+* A second tap on the shutter no longer takes a second photo, and a tap between the buttons no longer reaches the page.
+* A very large photo is read at a reduced size, so it does not use up the phone's memory.
 
 ## Photos that survive the app being killed (v1.5.0)
 
